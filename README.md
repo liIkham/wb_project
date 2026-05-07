@@ -1,24 +1,27 @@
-# Django Shop API
+# Интернет-магазин на Django REST API
 
-REST API for a small online shop built with Django REST Framework. The project includes JWT authentication, user profile and balance management, product catalog, cart, and order creation with stock and balance checks inside a transaction.
+REST API интернет-магазина на Django REST Framework. Проект реализует регистрацию и JWT-авторизацию, профиль и баланс пользователя, каталог товаров, корзину и оформление заказа с проверкой остатков и баланса в рамках транзакции.
 
-## Features
+## Что умеет проект
 
-- User registration and JWT authentication
-- User profile endpoint
-- Balance deposit endpoint
-- Product catalog with admin-only create/update/delete
-- Cart management: add, update quantity, remove, view
-- Order creation from cart
-- Stock validation during checkout
-- Balance validation and deduction during checkout
-- Cart cleanup after successful order
-- Order notifications through logging and Django console email backend
-- OpenAPI schema and Swagger UI with `drf-spectacular`
-- Docker and Docker Compose setup
-- Basic API tests
+- Регистрация пользователей
+- Авторизация по JWT
+- Просмотр и редактирование профиля
+- Пополнение баланса
+- Просмотр списка товаров для всех пользователей
+- Создание, редактирование и удаление товаров только администратором
+- Работа с корзиной: добавление товара, изменение количества, удаление, просмотр
+- Создание заказа из корзины
+- Проверка остатков на складе при оформлении заказа
+- Проверка и списание баланса при оформлении заказа
+- Списание товаров со склада
+- Очистка корзины после успешного заказа
+- Логирование успешных заказов в консоль и файл `orders.log`
+- Swagger-документация и OpenAPI schema через `drf-spectacular`
+- Запуск через Docker и Docker Compose
+- Базовые API-тесты
 
-## Tech Stack
+## Стек
 
 - Python 3.11+
 - Django 4.2
@@ -28,57 +31,59 @@ REST API for a small online shop built with Django REST Framework. The project i
 - drf-spectacular
 - Docker / Docker Compose
 
-## Project Structure
+## Структура проекта
 
 ```text
 apps/
-  users/      Authentication, profile, balance
-  products/   Product catalog
-  cart/       Cart models, API, services
-  orders/     Order models, API, checkout logic
-config/       Django settings and root urls
-tests/        API tests
+  users/      Пользователи, авторизация, профиль, баланс
+  products/   Каталог товаров
+  cart/       Корзина
+  orders/     Заказы и бизнес-логика оформления
+config/       Настройки Django и маршруты
+tests/        API-тесты
 ```
 
-## API Endpoints
+## API endpoints
 
-- `POST /api/auth/register/`
-- `POST /api/auth/login/`
-- `POST /api/auth/refresh/`
-- `GET/PATCH /api/auth/profile/`
-- `POST /api/auth/deposit/`
-- `GET /api/products/`
-- `POST /api/products/`
-- `GET/PATCH/DELETE /api/products/{id}/`
-- `GET /api/cart/`
-- `POST /api/cart/items/`
-- `PATCH /api/cart/items/{id}/`
-- `DELETE /api/cart/items/{id}/`
-- `GET /api/orders/`
-- `POST /api/orders/create/`
+- `POST /api/auth/register/` - регистрация
+- `POST /api/auth/login/` - получение JWT токенов
+- `POST /api/auth/refresh/` - обновление access token
+- `GET/PATCH /api/auth/profile/` - профиль пользователя
+- `POST /api/auth/deposit/` - пополнение баланса
+- `GET /api/products/` - список товаров
+- `POST /api/products/` - создать товар
+- `GET/PATCH/DELETE /api/products/{id}/` - работа с товаром
+- `GET /api/cart/` - получить корзину
+- `POST /api/cart/items/` - добавить товар в корзину
+- `PATCH /api/cart/items/{id}/` - изменить количество товара в корзине
+- `DELETE /api/cart/items/{id}/` - удалить товар из корзины
+- `GET /api/orders/` - список заказов пользователя
+- `POST /api/orders/create/` - оформить заказ из корзины
 
-Schema and docs:
+Документация API:
 
 - `GET /api/schema/`
 - `GET /api/docs/`
 
-## Run with Docker Compose
+## Запуск через Docker Compose
 
-Make sure Docker Desktop or another Docker daemon is running, then execute:
+Перед запуском убедись, что Docker Desktop или другой Docker daemon запущен.
+
+Команда для старта проекта:
 
 ```bash
 docker compose up --build
 ```
 
-The app will be available at:
+После запуска приложение будет доступно по адресам:
 
 - `http://localhost:8000/`
 - `http://localhost:8000/api/docs/`
 - `http://localhost:8000/admin/`
 
-## Local Run
+## Локальный запуск без Docker
 
-Windows PowerShell:
+### Windows PowerShell
 
 ```powershell
 py -m venv .venv
@@ -88,7 +93,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Linux / macOS:
+### Linux / macOS
 
 ```bash
 python -m venv .venv
@@ -98,11 +103,11 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-If PostgreSQL environment variables are not provided, the project uses SQLite locally.
+Если переменные PostgreSQL не заданы, локально проект использует SQLite.
 
-## Environment Variables
+## Переменные окружения
 
-The repository includes a sample `.env` file with:
+В репозитории есть файл `.env` со следующими переменными:
 
 ```env
 DEBUG=True
@@ -115,21 +120,21 @@ POSTGRES_HOST=db
 POSTGRES_PORT=5432
 ```
 
-## Tests
+## Тесты
 
-Run:
+Запуск тестов:
 
 ```bash
 python manage.py test
 ```
 
-## Business Logic Notes
+## Особенности бизнес-логики
 
-- Only admins can create, update, or delete products.
-- Checkout is wrapped in a database transaction.
-- Product stock is checked before order creation.
-- User balance is checked before order creation.
-- User balance is deducted only on successful checkout.
-- Product stock is deducted only on successful checkout.
-- Cart items are removed after successful checkout.
-- Successful orders are logged to console and `orders.log`.
+- Только администратор может создавать, изменять и удалять товары.
+- Оформление заказа выполняется внутри транзакции.
+- Перед созданием заказа проверяются остатки товаров.
+- Перед созданием заказа проверяется баланс пользователя.
+- Баланс списывается только при успешном оформлении заказа.
+- Остатки на складе уменьшаются только при успешном оформлении заказа.
+- После успешного заказа корзина очищается.
+- Успешные заказы логируются в консоль и файл `orders.log`.
